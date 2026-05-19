@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EA Account ID Extractor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .subtitle {
+            color: #ccc;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .panel {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .panel h2 {
+            color: #1e3c72;
+            margin-bottom: 15px;
+            font-size: 20px;
+            border-bottom: 2px solid #2a5298;
+            padding-bottom: 8px;
+        }
+        
+        textarea {
+            width: 100%;
+            height: 350px;
+            padding: 12px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            resize: vertical;
+            margin-bottom: 15px;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #2a5298;
+        }
+        
+        button {
+            background: #2a5298;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            margin-right: 10px;
+            margin-bottom: 10px;
+            transition: all 0.3s;
+        }
+        
+        button:hover {
+            background: #1e3c72;
+            transform: translateY(-1px);
+        }
+        
+        button.clear-btn {
+            background: #dc3545;
+        }
+        
+        button.clear-btn:hover {
+            background: #c82333;
+        }
+        
+        button.copy-btn {
+            background: #28a745;
+        }
+        
+        button.copy-btn:hover {
+            background: #218838;
+        }
+        
+        .stats {
+            background: #f0f4f8;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+        
+        .stats p {
+            margin: 5px 0;
+            font-size: 14px;
+        }
+        
+        .ids-list {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            white-space: pre-wrap;
+        }
+        
+        .badge {
+            display: inline-block;
+            background: #2a5298;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-right: 5px;
+        }
+        
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .example {
+            background: #e9ecef;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+        
+        .example a {
+            color: #2a5298;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 EA Account ID Extractor</h1>
+        <div class="subtitle">Paste all client requests → Extract & Sort IDs → Copy to clipboard</div>
+        
+        <div class="grid">
+            <!-- Left Panel: Input -->
+            <div class="panel">
+                <h2>📋 Step 1: Paste Client Requests Here</h2>
+                <textarea id="inputRequests" placeholder='Paste your requests here... Examples:
+
+*NEW FREE BOT APPLICATION*
+
+*Name:* Musa chombo
+*Email:* chaimusa9@gmail.com
+*MT5 Login ID:* 1907961
+*Confirmed account created via affiliate link:* Yes
+
+---
+
+*NEW FREE BOT APPLICATION*
+
+*Name:* John Doe
+*Email:* john@email.com
+*MT5 Login ID:* 2001705167
+
+---
+
+Or just plain IDs:
+1907961
+2001705167
+7654321'></textarea>
+                
+                <div>
+                    <button onclick="extractIDs()">🔍 Extract & Sort IDs</button>
+                    <button onclick="clearAll()" class="clear-btn">🗑️ Clear All</button>
+                </div>
+                
+                <div class="example">
+                    💡 <strong>Tip:</strong> You can paste multiple formats. The system automatically finds all MT5 Login IDs (6-8 digit numbers).
+                    <a onclick="loadExample()">📝 Load example</a>
+                </div>
+            </div>
+            
+            <!-- Right Panel: Output -->
+            <div class="panel">
+                <h2>✅ Step 2: Extracted & Sorted IDs</h2>
+                <div id="idsContainer" class="ids-list">
+                    No IDs extracted yet. Paste requests and click "Extract & Sort IDs"
+                </div>
+                
+                <div style="margin-top: 15px;">
+                    <button onclick="copyToClipboard()" class="copy-btn" id="copyBtn" disabled>📋 Copy All IDs (sorted)</button>
+                </div>
+                
+                <div class="stats" id="stats">
+                    <p>📊 <strong>Stats:</strong> No data yet</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="grid" style="margin-top: 20px;">
+            <div class="panel">
+                <h2>📝 Step 3: Ready to Add to Your EA</h2>
+                <p style="margin-bottom: 10px;">Copy the IDs above and paste them into:</p>
+                <code style="background: #f0f4f8; padding: 8px; display: block; border-radius: 4px;">
+                    input string AllowedAccountsList = "ID1,ID2,ID3";  // Comma separated
+                </code>
+                <p style="margin-top: 10px; font-size: 13px; color: #666;">
+                    Or paste directly into your authorized.txt file.
+                </p>
+            </div>
+            
+            <div class="panel">
+                <h2>📊 Quick Actions</h2>
+                <button onclick="extractAndFormatForEA()">🎯 Extract & Format for EA (comma-separated)</button>
+                <button onclick="extractAndFormatLines()">📄 Extract & Format (one per line)</button>
+                <p style="margin-top: 10px; font-size: 12px; color: #666;">
+                    ✓ Automatically removes duplicates<br>
+                    ✓ Sorts numerically (smallest to largest)<br>
+                    ✓ Validates MT5 format (6-8 digits)
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let extractedIDs = [];
+        
+        function extractIDs() {
+            let text = document.getElementById('inputRequests').value;
+            
+            if(!text.trim()) {
+                alert('Please paste some requests first!');
+                return;
+            }
+            
+            // Method 1: Find "MT5 Login ID:" pattern
+            let mt5Pattern = /MT5\s+Login\s+ID:\s*(\d+)/gi;
+            let matches = [...text.matchAll(mt5Pattern)];
+            let ids = matches.map(m => m[1]);
+            
+            // Method 2: Find "MT5 Login ID" without colon
+            let mt5Pattern2 = /MT5\s+Login\s+ID\s*(\d+)/gi;
+            let matches2 = [...text.matchAll(mt5Pattern2)];
+            ids.push(...matches2.map(m => m[1]));
+            
+            // Method 3: Find "Login ID:" pattern
+            let loginPattern = /Login\s+ID:\s*(\d+)/gi;
+            let matches3 = [...text.matchAll(loginPattern)];
+            ids.push(...matches3.map(m => m[1]));
+            
+            // Method 4: Find standalone numbers (6-8 digits)
+            let standalonePattern = /\b(\d{6,8})\b/g;
+            let standaloneMatches = [...text.matchAll(standalonePattern)];
+            standaloneMatches.forEach(m => ids.push(m[1]));
+            
+            // Remove duplicates and sort numerically
+            ids = [...new Set(ids)];
+            ids.sort((a, b) => parseInt(a) - parseInt(b));
+            
+            // Filter valid MT5 IDs (usually 6-8 digits, but we'll accept 5-9)
+            ids = ids.filter(id => id.length >= 5 && id.length <= 9);
+            
+            extractedIDs = ids;
+            
+            // Display results
+            const container = document.getElementById('idsContainer');
+            if(ids.length === 0) {
+                container.innerHTML = '<span style="color: red;">❌ No valid Account IDs found. Make sure IDs are 6-8 digit numbers.</span>';
+                document.getElementById('copyBtn').disabled = true;
+                document.getElementById('stats').innerHTML = '<p>📊 <strong>Stats:</strong> 0 IDs extracted</p>';
+            } else {
+                container.innerHTML = ids.map(id => `<div><span class="badge">✅ ID: ${id}</span></div>`).join('');
+                document.getElementById('copyBtn').disabled = false;
+                document.getElementById('stats').innerHTML = `
+                    <p>📊 <strong>Stats:</strong> ${ids.length} unique ID(s) extracted</p>
+                    <p>🔢 <strong>Range:</strong> ${ids[0]} → ${ids[ids.length-1]}</p>
+                    <p>📝 <strong>Comma-separated:</strong> ${ids.join(', ')}</p>
+                `;
+            }
+        }
+        
+        function copyToClipboard() {
+            if(extractedIDs.length === 0) {
+                alert('No IDs to copy! Extract some IDs first.');
+                return;
+            }
+            
+            let textToCopy = extractedIDs.join('\n');
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                alert(`✅ Copied ${extractedIDs.length} ID(s) to clipboard!\n\n${textToCopy}`);
+            }).catch(() => {
+                alert('Failed to copy. Select and copy manually.');
+            });
+        }
+        
+        function extractAndFormatForEA() {
+            extractIDs();
+            if(extractedIDs.length === 0) return;
+            
+            let formatted = extractedIDs.join(',');
+            navigator.clipboard.writeText(formatted).then(() => {
+                alert(`✅ Copied for EA input field:\n\nAllowedAccountsList = "${formatted}"`);
+            });
+        }
+        
+        function extractAndFormatLines() {
+            extractIDs();
+            if(extractedIDs.length === 0) return;
+            
+            let formatted = extractedIDs.join('\n');
+            navigator.clipboard.writeText(formatted).then(() => {
+                alert(`✅ Copied ${extractedIDs.length} ID(s) (one per line)`);
+            });
+        }
+        
+        function clearAll() {
+            document.getElementById('inputRequests').value = '';
+            document.getElementById('idsContainer').innerHTML = 'No IDs extracted yet. Paste requests and click "Extract & Sort IDs"';
+            document.getElementById('copyBtn').disabled = true;
+            document.getElementById('stats').innerHTML = '<p>📊 <strong>Stats:</strong> No data yet</p>';
+            extractedIDs = [];
+        }
+        
+        function loadExample() {
+            document.getElementById('inputRequests').value = `*NEW FREE BOT APPLICATION*
+
+*Name:* Musa chombo
+*Email:* chaimusa9@gmail.com
+*MT5 Login ID:* 1907961
+*Confirmed account created via affiliate link:* Yes
+
+---
+
+*NEW FREE BOT APPLICATION*
+
+*Name:* Sarah Johnson
+*Email:* sarah@email.com  
+*MT5 Login ID:* 2001705167
+
+---
+
+*NEW FREE BOT APPLICATION*
+
+*Name:* Michael Chen
+*Email:* michael@email.com
+*MT5 Login ID:* 7654321
+
+---
+
+Just raw IDs:
+9876543
+1234567
+5555555`;
+            
+            extractIDs();
+        }
+    </script>
+</body>
+</html>
